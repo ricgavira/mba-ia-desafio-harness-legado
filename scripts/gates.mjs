@@ -8,9 +8,16 @@ import { fileURLToPath } from 'node:url'
 const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const relativo = (arquivo, base = raiz) => path.relative(raiz, path.resolve(base, arquivo)).split(path.sep).join('/')
 
+// O caminho do binário sai do package.json da ferramenta, nunca escrito à mão.
+function binario(pacote, instalacao = '.') {
+  const pasta = path.join(raiz, instalacao, 'node_modules', pacote)
+  const { bin } = JSON.parse(readFileSync(path.join(pasta, 'package.json'), 'utf8'))
+  return path.join(pasta, typeof bin === 'string' ? bin : bin[pacote === 'typescript' ? 'tsc' : Object.keys(bin)[0]])
+}
+
 function node(script, args, pasta = raiz) {
   return new Promise((resolve) => {
-    const filho = spawn(process.execPath, [path.join(raiz, script), ...args], { cwd: pasta })
+    const filho = spawn(process.execPath, [script, ...args], { cwd: pasta })
     let stdout = ''
     let stderr = ''
     filho.stdout.setEncoding('utf8').on('data', (d) => (stdout += d))
@@ -23,7 +30,7 @@ const violacao = (regra, arquivo, detalhe = '') => ({ regra, arquivo, detalhe })
 const saidaDe = (r) => (r.stdout + r.stderr).trim()
 
 async function tipos(pasta) {
-  const r = await node(`${pasta}/node_modules/typescript/bin/tsc`, [
+  const r = await node(binario('typescript', pasta), [
     '-p', `${pasta}/tsconfig.json`, '--noEmit', '--pretty', 'false',
   ])
   const achadas = []
@@ -38,7 +45,7 @@ async function tipos(pasta) {
 const REGRA_DO_LINT = { 'balcao/env-so-em-config': 'G5', 'balcao/sem-endereco-fixo': 'R1' }
 
 async function lint() {
-  const r = await node('node_modules/eslint/bin/eslint.js', ['api', 'web', '--format', 'json', '--max-warnings', '0'])
+  const r = await node(binario('eslint'), ['api', 'web', '--format', 'json', '--max-warnings', '0'])
   let resultado
   try {
     resultado = JSON.parse(r.stdout)
@@ -56,7 +63,7 @@ async function testes() {
   const pasta = mkdtempSync(path.join(tmpdir(), 'balcao-vitest-'))
   const saida = path.join(pasta, 'resultado.json')
   const r = await node(
-    'api/node_modules/vitest/vitest.mjs',
+    binario('vitest', 'api'),
     ['run', '--config', 'vitest.config.mts', '--allowOnly=false', '--reporter=json', `--outputFile=${saida}`],
     path.join(raiz, 'api'),
   )
@@ -74,14 +81,14 @@ async function testes() {
 }
 
 async function dependencias() {
-  const r = await node('node_modules/dependency-cruiser/bin/dependency-cruise.mjs', [
+  const r = await node(binario('dependency-cruiser'), [
     '--config', 'gates/dependencias.cjs', '--output-type', 'json', 'api/src', 'api/prisma', 'api/test', 'web',
   ])
   let resumo
   try {
     resumo = JSON.parse(r.stdout).summary
   } catch {
-    return [violacao('G4', 'gates/dependencias.cjs', saidaDe(r))]
+    return [violacao('GATES', 'gates/dependencias.cjs', saidaDe(r))]
   }
   return resumo.violations.map((v) => {
     const ciclo = v.cycle?.map((c) => c.name ?? c)
@@ -95,7 +102,7 @@ const TIPOS_DE_SOBRA = [
 ]
 
 async function codigoMorto(pasta) {
-  const r = await node('node_modules/knip/bin/knip.js', [
+  const r = await node(binario('knip'), [
     '--directory', pasta, '--reporter', 'json', '--no-progress', '--include', TIPOS_DE_SOBRA.join(','),
   ])
   let relatorio
