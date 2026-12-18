@@ -89,7 +89,7 @@ async function aguardar(nome, pronto) {
 
 if (Number(process.versions.node.split('.')[0]) < 22) falhar('é preciso Node.js 22 ou superior')
 // Com o motor travado o Docker não responde nem erra: sem prazo, a subida esperaria para sempre.
-const docker = spawnSync('docker', ['info'], { stdio: 'ignore', timeout: 30_000, killSignal: 'SIGKILL' })
+const docker = spawnSync('docker', ['version', '--format', '{{.Server.Version}}'], { stdio: 'ignore', timeout: 30_000, killSignal: 'SIGKILL' })
 if (docker.status !== 0) falhar('o Docker não está respondendo (reinicie o Docker e rode de novo)')
 
 mkdirSync(pastaLogs, { recursive: true })
