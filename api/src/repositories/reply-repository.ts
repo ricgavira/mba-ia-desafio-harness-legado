@@ -1,16 +1,14 @@
+import type { Reply } from '../domain/ticket'
 import { prisma } from './prisma'
 
 export interface ReplyRepository {
-  create(data: { ticketId: string; authorId: string; body: string }): Promise<any>
+  create(data: { ticketId: string; authorId: string; body: string }): Promise<Reply>
 }
 
-export class PrismaReplyRepository implements ReplyRepository {
-  create(data: { ticketId: string; authorId: string; body: string }) {
-    return prisma.reply.create({
+export const replyRepository: ReplyRepository = {
+  create: (data) =>
+    prisma.reply.create({
       data,
       include: { author: { select: { id: true, name: true, role: true } } },
-    })
-  }
+    }),
 }
-
-export const replyRepository = new PrismaReplyRepository()

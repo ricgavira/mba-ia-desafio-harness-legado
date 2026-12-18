@@ -1,12 +1,5 @@
-import { User } from '@prisma/client'
+import type { NewUser, User } from '../domain/user'
 import { prisma } from './prisma'
-
-export type NewUser = {
-  name: string
-  email: string
-  passwordHash: string
-  role?: 'customer' | 'agent' | 'admin'
-}
 
 export interface UserRepository {
   findById(id: string): Promise<User | null>
@@ -14,18 +7,8 @@ export interface UserRepository {
   create(data: NewUser): Promise<User>
 }
 
-export class PrismaUserRepository implements UserRepository {
-  findById(id: string) {
-    return prisma.user.findUnique({ where: { id } })
-  }
-
-  findByEmail(email: string) {
-    return prisma.user.findUnique({ where: { email } })
-  }
-
-  create(data: NewUser) {
-    return prisma.user.create({ data })
-  }
+export const userRepository: UserRepository = {
+  findById: (id) => prisma.user.findUnique({ where: { id } }),
+  findByEmail: (email) => prisma.user.findUnique({ where: { email } }),
+  create: (data) => prisma.user.create({ data }),
 }
-
-export const userRepository = new PrismaUserRepository()

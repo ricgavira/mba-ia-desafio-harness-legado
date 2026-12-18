@@ -67,7 +67,7 @@ describe('PrismaTicketRepository', () => {
 
     const detail = (await ticketRepository.findByIdWithDetails(ticket.id))!
     expect(detail.replies.map((r) => r.body)).toEqual(['Primeira', 'Segunda'])
-    expect(detail.replies[0].author.name).toBe('Agente')
+    expect(detail.replies[0].author?.name).toBe('Agente')
     expect(detail.attachments).toHaveLength(1)
 
     const found = await attachmentRepository.findById(attachment.id)
