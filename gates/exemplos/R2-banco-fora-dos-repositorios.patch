@@ -1,0 +1,11 @@
+diff --git a/api/src/services/limpeza-de-chamados.ts b/api/src/services/limpeza-de-chamados.ts
+new file mode 100644
+index 0000000..965d55e
+--- /dev/null
++++ b/api/src/services/limpeza-de-chamados.ts
+@@ -0,0 +1,5 @@
++import { PrismaClient } from '@prisma/client'
++
++export function apagarResolvidos() {
++  return new PrismaClient().ticket.deleteMany({ where: { status: 'resolved' } })
++}
