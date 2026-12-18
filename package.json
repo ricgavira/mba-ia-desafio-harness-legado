@@ -5,6 +5,8 @@
     "node": ">=22"
   },
   "scripts": {
+    "subir": "node scripts/subir.mjs",
+    "derrubar": "node scripts/derrubar.mjs",
     "gates": "node scripts/gates.mjs"
   },
   "devDependencies": {

@@ -1,0 +1,5 @@
+#!/bin/sh
+# Ativado por `npm run subir` (core.hooksPath). Roda todos os gates antes de cada commit:
+# tipos (G1, tsc), lint (G2, G5, R1, ESLint), testes (G3), dependências (G4, G6-G9, R2) e código morto (G10).
+cd "$(git rev-parse --show-toplevel)" || exit 1
+exec node scripts/gates.mjs

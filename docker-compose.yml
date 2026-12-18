@@ -1,3 +1,4 @@
+# Um Postgres por cópia: `npm run subir` usa um projeto do Compose por pasta, com porta própria.
 services:
   db:
     image: postgres:16
@@ -6,9 +7,14 @@ services:
       POSTGRES_PASSWORD: balcao
       POSTGRES_DB: balcao
     ports:
-      - "5432:5432"
+      - "127.0.0.1:${BALCAO_DB_PORT:-5432}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      # Por TCP: o servidor temporário da inicialização só atende no socket.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "balcao", "-d", "balcao"]
+      interval: 1s
+      retries: 60
 
 volumes:
   pgdata:
